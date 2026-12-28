@@ -21,18 +21,17 @@
 }
 
 /* Two per row on smaller screens, one per row on phones. */
-@media (max-width: 1360px) { #project-photos { --columns: 2; } }
-@media (max-width: 640px)  { #project-photos { --columns: 1; } }
+@media (max-width: 940px) { #project-photos { --columns: 2; } }
+@media (max-width: 658px) { #project-photos { --columns: 1; } }
 
 
 /* ===== 2. LAYOUT (both themes) ===== */
 
 /* The whole gallery has the same width and position as the main window.
-   These numbers copy the left, width and margin set on #mainWindow in
-   index.html, so change both together. */
+   --page-w is set at the top of index.html. */
 #project-photos {
-  width: 65%;
-  margin: 0 0 0 calc(17.5% + 20px);
+  width: var(--page-w);
+  margin: 0 auto;
   scroll-margin-top: calc(var(--menubar-h) + var(--space));   /* "View Gallery" stops below the menubar */
 }
 
@@ -148,8 +147,11 @@
 
 :root[data-skin="classic"] .project-card img { border: 1px solid #000; }
 
-/* Hover: a hard black drop shadow */
-:root[data-skin="classic"] .project-card:hover { box-shadow: 5px 5px 0 #000; }
+/* Hover: a hard black drop shadow, on the project windows, the gallery
+   heading and the main window */
+:root[data-skin="classic"] .project-card:hover,
+:root[data-skin="classic"] .gallery-header:hover,
+:root[data-skin="classic"] #mainWindow:hover { box-shadow: 5px 5px 0 #000; }
 
 :root[data-skin="classic"] .card-arrow { display: none; }
 
@@ -181,14 +183,7 @@
 /* ===== 5. TITLE FIT (both themes) =====
    Smaller titles where the windows are narrow, so long names still fit. */
 
-@media (min-width: 641px) and (max-width: 1500px) {
+@media (min-width: 659px) and (max-width: 1500px) {
   :root[data-skin="classic"] .project-card .title { font-size: .85rem; padding: 0 4px; }
   :root:not([data-skin="classic"]) .project-card .title { font-size: .8rem; padding: 0 4px; }
-}
-
-/* The tightest range: also drop the arrow and the square boxes. */
-@media (min-width: 769px) and (max-width: 900px) {
-  :root[data-skin="classic"] .card-box,
-  .card-arrow { display: none; }
-  :root:not([data-skin="classic"]) .project-card .title-bar { padding-left: 0; }
 }

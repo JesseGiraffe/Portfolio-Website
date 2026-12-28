@@ -60,7 +60,12 @@
     :root {
       --space: 22px;
       --menubar-h: var(--bar-h, 34px);
-      --window-h: clamp(300px, 80vh, 750px);   /* main window's height */
+      --window-h: max(420px, 80vh / var(--page-zoom, 1));   /* main window's height; --page-zoom is explained in the script below */
+
+      /* Width of the main window and the gallery: 65% of a wide page. On a
+         smaller or zoomed-in page they stay up to 960px wide, as long as
+         20px is left free on each side. */
+      --page-w: max(65%, min(100% - 40px, 960px));
     }
 
     /* ===== DESKTOP WALLPAPER ===== */
@@ -158,6 +163,12 @@
       width: 100%;
       box-sizing: border-box;
       font-size: .78rem;
+    }
+
+    /* Retro: black outline on the top and bottom bars, like the windows. */
+    :root[data-skin="classic"] ul[role="menu-bar"] {
+      border: solid #000;
+      border-width: 2px 0;
     }
 
     ul[role="menu-bar"].menubar-bottom > [role="menu-item"] {
@@ -368,7 +379,7 @@
       ul[role="menu-bar"] > [role="menu-item"] { padding: 0 11px; }
 
       /* The window's position and size live in its inline style attribute
-         (left 17.5%, width 65%, min-width 400px), which beats any normal
+         (left and width), which beats any normal
          rule and would push it off the right edge of a phone. !important
          is the only thing that outranks an inline style, so it's needed here.
          left + right with width:auto stretches it edge to edge. */
@@ -400,12 +411,13 @@
        into normal page flow and fitProject() in the script below sizes
        the iframe to its content, so the whole site scrolls as one page.
 
-       640px matches mobile.css: at this width the project pages are
+       658px is mobile.css's 640px plus the window's margins and borders:
+       at this width the project pages are
        always in their stacked layout, which is what makes their content
        height measurable. (The About page's two-column layout fills the
        window instead, so measuring it would just return the window's own
-       height.) Keep the two numbers in step. */
-    @media (max-width: 640px) {
+       height.) If one number changes, change the other. */
+    @media (max-width: 658px) {
       :root { --space: 14px; }
 
       #mainWindow {
@@ -515,15 +527,11 @@
 <div  class="window" style="position: absolute;
 
       top: calc(var(--menubar-h) + var(--space));
-      left: 17.5%;
-      width: 65%;
+      left: calc((100% - var(--page-w)) / 2);
+      width: var(--page-w);
+      margin: 0;
       z-index: 1000;
-      margin: 0 20px;
       height: var(--window-h);
-    max-height: 1000px;
-      min-width: 400px;
-      min-height: 300px;
-      max-width: 80%;
       box-sizing: border-box;
       cursor: default;
       display: flex;
@@ -600,6 +608,22 @@
 
 <script src="email.js"></script>
 <script>
+
+/* ===== VERY WIDE PAGES =====
+   Zooming the browser out (or using a huge monitor) makes the page very wide
+   and everything on it tiny. Past FULL_SIZE_WIDTH the page is scaled back up
+   to match, so text stays readable. Narrower pages are not affected. */
+
+const FULL_SIZE_WIDTH = 1920;
+
+function fitWidePage() {
+  const zoom = Math.max(1, window.innerWidth / FULL_SIZE_WIDTH);
+  document.body.style.zoom = zoom;
+  document.documentElement.style.setProperty('--page-zoom', zoom);
+}
+
+window.addEventListener('resize', fitWidePage);
+fitWidePage();
 
 /* ===== ROUTING =====
    The URL hash is the source of truth for what's in the window, so every
@@ -948,7 +972,7 @@ applyTheme();
    "PHONE: ONE SCROLLING PAGE" CSS). On desktop the window keeps its fixed
    height and the iframe's inline height is cleared. */
 
-const phoneQuery = window.matchMedia('(max-width: 640px)');
+const phoneQuery = window.matchMedia('(max-width: 658px)');
 let projectObserver = null;
 
 function fitProject() {

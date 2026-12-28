@@ -47,9 +47,11 @@
   --blur-heavy: blur(40px) saturate(150%);
   --blur-mid:   blur(28px) saturate(135%);
 
-  /* hairlines, not borders */
-  --edge:       rgba(255, 255, 255, .34);
-  --edge-quiet: rgba(255, 255, 255, .18);
+  /* Outlines: --edge goes around windows, bars, menus, cards and photos;
+     --edge-quiet is for the dividers inside them. The last number is the
+     strength, 0 to 1. The dark theme sets its own further down (twice). */
+  --edge:       rgba(28, 33, 38, .60);
+  --edge-quiet: rgba(28, 33, 38, .28);
   --edge-dark:  rgba(28, 33, 38, .16);
 
   --lift:   0 24px 64px rgba(12, 17, 22, .40);
@@ -108,8 +110,8 @@
                rgba(6, 8, 10, .76) 100%);
     --scrim-filter: grayscale(90%) contrast(90%) brightness(.70);
 
-    --edge:       rgba(255, 255, 255, .24);
-    --edge-quiet: rgba(255, 255, 255, .13);
+    --edge:       rgba(255, 255, 255, .45);
+    --edge-quiet: rgba(255, 255, 255, .22);
     --edge-dark:  rgba(255, 255, 255, .18);
 
     --lift:   0 24px 64px rgba(0, 0, 0, .46);
@@ -154,8 +156,8 @@
              rgba(6, 8, 10, .76) 100%);
   --scrim-filter: grayscale(90%) contrast(90%) brightness(.70);
 
-  --edge:       rgba(255, 255, 255, .24);
-  --edge-quiet: rgba(255, 255, 255, .13);
+  --edge:       rgba(255, 255, 255, .45);
+  --edge-quiet: rgba(255, 255, 255, .22);
   --edge-dark:  rgba(255, 255, 255, .18);
 
   --lift:   0 24px 64px rgba(0, 0, 0, .46);
@@ -259,7 +261,9 @@ ul[role="menu-bar"] {
   background: var(--glass-chrome);
   -webkit-backdrop-filter: var(--blur-heavy);
   backdrop-filter: var(--blur-heavy);
-  border-bottom: 1px solid var(--edge-quiet);
+  border: solid var(--edge);
+  border-width: 1px 0;
+  box-sizing: border-box;
   box-shadow: 0 1px 24px rgba(12, 17, 22, .22);
   font-family: var(--ui);
   font-size: .9rem;
@@ -446,7 +450,7 @@ input:focus, textarea:focus {
   background: var(--glass-panel);
   -webkit-backdrop-filter: var(--blur-mid);
   backdrop-filter: var(--blur-mid);
-  border: 1px solid var(--edge-quiet);
+  border: 1px solid var(--edge);
   border-radius: 0;
   box-shadow: var(--lift-s);
   padding: 7px;
@@ -457,6 +461,13 @@ input:focus, textarea:focus {
 .image-container {
   padding: 0;
   border: none;
+}
+
+/* Their outline is drawn just inside the photo, so it takes up no space. */
+.image-container img,
+.card-photo img {
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
 }
 
 .image-container img {
