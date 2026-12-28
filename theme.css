@@ -457,17 +457,16 @@ input:focus, textarea:focus {
   overflow: hidden;
 }
 
-/* Photos fill their column edge to edge, as in the retro theme. */
+/* Photos fill their frame edge to edge, as in the retro theme. The frame's
+   border is the same kind as the text box's, so the two line up exactly. */
 .image-container {
   padding: 0;
-  border: none;
+  box-sizing: border-box;
 }
 
-/* Their outline is drawn just inside the photo, so it takes up no space. */
-.image-container img,
+/* Gallery photos */
 .card-photo img {
-  outline: 1px solid var(--edge);
-  outline-offset: -1px;
+  border: 1px solid var(--edge);
 }
 
 .image-container img {

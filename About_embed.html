@@ -30,7 +30,7 @@
     /* Half the window, or narrower if the photo would be too tall to fit.
        100vh is the window's inside height, 20px is the padding above and
        below, and 3023 / 3625 is the photo's width / height in pixels:
-       update those two numbers if you change the photo. */
+       update those two numbers, here and below, if you change the photo. */
     flex: none;
     width: min(50% - 10px, (100vh - 20px) * 3023 / 3625);
     display: flex;
@@ -38,15 +38,21 @@
     gap: 10px;
   }
 
+  /* Fills the column from top to bottom, so the photo ends exactly level with
+     the text box. On a big screen that trims a little off the photo's sides;
+     the 1.2 lets it grow to 1.2 times its natural height and no more, so a
+     tall, narrow window doesn't crop it hard. */
   .image-container {
-    border-radius: 4px;
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: calc((50vw - 20px) * 3625 / 3023 * 1.2);
   }
 
   .image-container img {
     display: block;
     width: 100%;
-    height: auto;
-    border-radius: 4px;
+    height: 100%;
+    object-fit: cover;
   }
 
   /* ===== Right column (text) ===== */
@@ -55,13 +61,67 @@
     background: #f0f0f0;
     border: 0.2em solid var(--secondary);
     border-radius: 4px;
-    padding: 20px;
+    --pad: 20px;      /* space around the text; the banner uses it too */
+    padding: var(--pad);
     box-sizing: border-box;
 
     /* ===== Fix for overflowing text ===== */
     max-height: 100%;
     overflow-y: auto; /* scroll only the right column */
   }
+
+  /* Phones: the window is sized to fit this page, so nothing here may depend
+     on the window's height or on a scrollbar coming and going, or the two
+     keep changing each other. Hence a fixed limit on the photo's height
+     (mobile.css uses the window's) and no scrollbar inside the window. */
+  @media (max-width: 640px) {
+    html { scrollbar-width: none; }
+    .right-content { --pad: 16px; }   /* same as the padding in mobile.css */
+    .right-content .badges img { width: 96px; }
+    .left-content .image-container { flex: none; max-height: none; }
+    .left-content .image-container img { height: auto; max-height: 280px; }
+  }
+
+  /* Name banner across the top of the text box, edge to edge. The negative
+     margins cancel the box's padding. The box's own border outlines the top
+     and sides, so the banner only needs a line along the bottom. */
+  .banner {
+    display: block;
+    width: calc(100% + 2 * var(--pad));
+    height: auto;
+    margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--edge, #000);
+  }
+
+  /* Gap between the banner and the heading under it */
+  .right-content img.banner + h2 { margin-top: 12px; }
+
+  /* LinkedIn icon on the contact line, styled like the one in the bottom bar:
+     one colour, taken from the text around it. Its centre is level
+     with the dots between the links, which sit .32em above the text's
+     baseline: vertical-align = .32em minus half the icon's height. */
+  .linkedin { color: inherit; text-decoration: none; }
+
+  .linkedin svg {
+    width: .85em;
+    height: .85em;
+    fill: currentColor;
+    vertical-align: calc(.32em - .85em / 2);
+  }
+
+  /* Certification badges under the contact line. 96px wide, or smaller in a
+     short window (13% of its height) so the text box doesn't need to scroll. */
+  .badges { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+  .badge  { display: flex; align-items: center; gap: 10px; font-size: .85rem; line-height: 1.3; }
+  .badge span { white-space: nowrap; }
+  .badges img { width: min(96px, 13vh); height: auto; }
+
+  /* Tighter gaps in the text, to leave room for the badges */
+  .right-content h2 { margin-bottom: 12px; }
+  .right-content p  { margin: 12px 0; line-height: 1.4; }
+  .right-content h3 { margin: 12px 0; line-height: 1.3; }
+  .right-content { padding-bottom: 12px; }
 
   /* "Show email" button, styled as a plain link so it sits in the heading. */
   .email-reveal {
@@ -94,13 +154,28 @@
 
   <!-- Right column -->
   <div class="right-content">
+    <img class="banner" src="photos/banner.jpg" alt="Jesse Santoro" width="1800" height="500">
     <h2>About Me</h2>
+    <p>Welcome to my portfolio. I'm a recent Keene State graduate and an aspiring manufacturing engineer / product designer. Here you can read about my many projects, including lean manufacturing processes I have developed, industrial design experiments, PCB and electronics designs, software engineering, and parts I have machined using shop equipment.</p>
     <!-- Address is assembled by email.js on click - see that file. -->
-    <h3>Contact: <button type="button" class="email-reveal" data-u="sj" data-h="moc.orotnasessej">Show email</button>
+    <h3>Contact: <a class="linkedin" href="https://www.linkedin.com/in/jessesantoro" target="_blank"
+         rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.37 4.26 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/>
+        </svg></a>
+      &nbsp;·&nbsp; <button type="button" class="email-reveal" data-u="sj" data-h="moc.orotnasessej">Show email</button>
       &nbsp;·&nbsp; <a href="files/Jesse_Santoro_Resume.pdf" data-route="resume" style="color: blue;">Resume</a></h3>
-   
-    <h3>I'm Jesse Santoro,</h3>
-    <p>Welcome to my portfolio. I'm a Manufacturing Engineer and Product Designer. Here you can read about my many projects, including lean manufacturing processes I have developed, industrial design experiments, PCB and electronics designs, software engineering, and parts I have machined using shop equipment.</p>
+
+    <div class="badges">
+      <div class="badge">
+        <img src="photos/cswa-badge.png" alt="Certified SOLIDWORKS Associate badge" width="360" height="360">
+        <span><b>Certified<br>SOLIDWORKS<br>Associate</b><br>ID: C-EHXQLKJCV5</span>
+      </div>
+      <div class="badge">
+        <img src="photos/cswp-badge.png" alt="Certified SOLIDWORKS Professional badge" width="360" height="360">
+        <span><b>Certified<br>SOLIDWORKS<br>Professional</b><br>ID: C-6E7LV3CBU9</span>
+      </div>
+    </div>
   </div>
 <script src="email.js"></script>
 <script>

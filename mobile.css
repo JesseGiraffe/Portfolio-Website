@@ -8,6 +8,9 @@
 
    The breakpoint measures the IFRAME, not the phone, so it also
    kicks in when the window is narrow on a desktop.
+
+   The retro theme's outlines and dividers are at the bottom of this file, since
+   every project page loads it and it stays on in that theme.
    ============================================================ */
 
 @media (max-width: 640px) {
@@ -79,4 +82,37 @@
     box-sizing: border-box;
     margin-inline: auto;
   }
+}
+
+
+/* ===== RETRO THEME: OUTLINES AND DIVIDERS (all screen sizes) =====
+   A thin black line around the photos, 3D models and text box, with square
+   corners like the windows. The modern theme's version is in theme.css. */
+
+:root[data-skin="classic"] .right-content,
+:root[data-skin="classic"] .model-container {
+  border: 1px solid #000;
+  border-radius: 0;
+}
+
+/* The photo's line is a border on its frame, the same kind as the text box's.
+   (An outline on the photo itself can land a pixel off the text box's line
+   when Windows scaling or browser zoom isn't 100%.) */
+:root[data-skin="classic"] .image-container {
+  border: 1px solid #000;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+
+/* display: block removes the strip browsers leave under an image, which made
+   the gaps between photos uneven. */
+:root[data-skin="classic"] .image-container img {
+  display: block;
+  border-radius: 0;
+}
+
+/* The line under each heading in the text */
+:root[data-skin="classic"] .right-content h2 {
+  border-bottom: 1px solid #000;
+  padding-bottom: .3em;
 }
