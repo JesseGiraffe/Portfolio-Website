@@ -27,20 +27,23 @@
 
   /* ===== Left column (images) ===== */
   .left-content {
-    flex: 1;
+    /* Half the window, or narrower if the photo would be too tall to fit.
+       100vh is the window's inside height, 20px is the padding above and
+       below, and 3023 / 3625 is the photo's width / height in pixels:
+       update those two numbers if you change the photo. */
+    flex: none;
+    width: min(50% - 10px, (100vh - 20px) * 3023 / 3625);
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
 
   .image-container {
-    background: var(--secondary);
-    border: 0.2em solid var(--secondary);
     border-radius: 4px;
-    padding: 5px;
   }
 
   .image-container img {
+    display: block;
     width: 100%;
     height: auto;
     border-radius: 4px;
@@ -96,12 +99,8 @@
     <h3>Contact: <button type="button" class="email-reveal" data-u="sj" data-h="moc.orotnasessej">Show email</button>
       &nbsp;·&nbsp; <a href="files/Jesse_Santoro_Resume.pdf" data-route="resume" style="color: blue;">Resume</a></h3>
    
-     <h3>Hello, I'm Jesse Santoro!</h3>
-    <p>As an Engineer and Designer, I strive to focus on the small details without losing the overall big picture idea. When I develop a product, I prioritize its functionality, considering how it will integrate seamlessly into your life.</p>
-    <p>I believe rather than adapting the user to the product, the product should adapt to the user. If I had to pinpoint some of my strongest skills, it would be developing CAD models and constructing functional prototypes.</p>
-    <p>Through my portfolio, I hope to demonstrate both my creativity and technical skills, integrating both design and engineering to produce aesthetically pleasing and practical products.</p>
-    <p>I enjoy finding solutions to complex problems that involve bringing my ideas to life. I am detail-oriented and always focus on the small details without losing the bigger picture. I am not afraid to ask questions or investigate multiple approaches to determine the best solution.</p>
-    <p>Ever since I was little, I’ve always been curious about how things work, and that motivated me to study engineering and design so that I can help to create those same things that always fascinated me.</p>
+    <h3>Hello, I'm Jesse Santoro!</h3>
+    <p>Welcome to my portfolio. I'm a Manufacturing Engineer and Product Designer. Here you can read about my many projects, including lean manufacturing processes I have developed, industrial design experiments, PCB and electronics designs, software engineering, and parts I have machined using shop equipment.</p>
   </div>
 <script src="email.js"></script>
 <script>

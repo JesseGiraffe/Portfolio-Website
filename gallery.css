@@ -1,0 +1,194 @@
+/* ============================================================
+   PROJECT GALLERY - look and layout of the project windows.
+   The list of projects itself is in gallery.js.
+
+   Sections:
+     1. Settings        columns, spacing, photo shape
+     2. Layout          shared by both themes
+     3. Modern theme    glass
+     4. Classic theme   retro Mac
+     5. Title fit       smaller titles on narrow windows
+   ============================================================ */
+
+
+/* ===== 1. SETTINGS ===== */
+
+#project-photos {
+  --columns: 3;            /* windows per row on a wide screen */
+  --gap: var(--space);     /* space between windows; --space is set in index.html */
+  --photo-shape: 4 / 3;    /* width / height; photos are cropped to fit */
+  --photo-margin: 6px;     /* space around each photo */
+}
+
+/* Two per row on smaller screens, one per row on phones. */
+@media (max-width: 1360px) { #project-photos { --columns: 2; } }
+@media (max-width: 640px)  { #project-photos { --columns: 1; } }
+
+
+/* ===== 2. LAYOUT (both themes) ===== */
+
+/* The whole gallery has the same width and position as the main window.
+   These numbers copy the left, width and margin set on #mainWindow in
+   index.html, so change both together. */
+#project-photos {
+  width: 65%;
+  margin: 0 0 0 calc(17.5% + 20px);
+  scroll-margin-top: calc(var(--menubar-h) + var(--space));   /* "View Gallery" stops below the menubar */
+}
+
+/* Below this width the main window goes edge to edge, so this does too. */
+@media (max-width: 768px) {
+  #project-photos { width: auto; margin: 0 8px; }
+}
+
+/* Undo the default size and margin system.css gives every window. */
+#project-photos .window {
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* The heading window above the projects */
+#project-photos .gallery-header { margin-bottom: var(--gap); }
+
+/* Rows of windows; a short last row is centred. */
+.project-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+/* One project window (the whole window is a link) */
+.project-card {
+  display: block;
+  /* an equal share of the row, after taking out the gaps */
+  width: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns));
+  color: inherit;
+  text-decoration: none;
+}
+
+.project-card:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.card-photo { padding: var(--photo-margin); }
+
+.project-card img {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  aspect-ratio: var(--photo-shape);
+  object-fit: cover;
+}
+
+/* Show the link's pointer cursor on the title bar too. */
+#project-photos .title-bar { cursor: inherit; }
+
+.project-card .title-bar .title {
+  cursor: inherit;
+  min-width: 0;
+  line-height: 1.4;
+  overflow: hidden;          /* a title too long for its bar ends in "..." */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* ===== 3. MODERN THEME =====
+   The colours come from theme.css, so light and dark both work. */
+
+/* Room on the left equal to the arrow cell on the right, so the title is
+   centred in the window. */
+:root:not([data-skin="classic"]) .project-card .title-bar { padding-left: 30px; }
+
+:root:not([data-skin="classic"]) .project-card {
+  box-shadow: var(--lift-s), var(--inner);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+/* Hover: lift the window and highlight its title bar */
+:root:not([data-skin="classic"]) .project-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--lift), var(--inner);
+}
+
+:root:not([data-skin="classic"]) .project-card:hover .title-bar { background: var(--sel); }
+
+:root:not([data-skin="classic"]) .project-card:hover .title,
+:root:not([data-skin="classic"]) .project-card:hover .card-arrow { color: var(--sel-ink); }
+
+/* The arrow cell, matching the main window's prev / next buttons */
+.card-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  border-left: 1px solid var(--edge-quiet);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-skin="classic"]) .project-card { transition: none; }
+  :root:not([data-skin="classic"]) .project-card:hover { transform: none; }
+}
+
+
+/* ===== 4. CLASSIC THEME =====
+   The striped bar itself comes from system.css, same as the main window. */
+
+:root[data-skin="classic"] .project-card .title {
+  font-size: 1rem;
+  line-height: 1.5rem;       /* full bar height, so no stripes show above or below */
+}
+
+/* The line under the title bar */
+:root[data-skin="classic"] .card-photo { border-top: .1rem solid #000; }
+
+:root[data-skin="classic"] .project-card img { border: 1px solid #000; }
+
+/* Hover: a hard black drop shadow */
+:root[data-skin="classic"] .project-card:hover { box-shadow: 5px 5px 0 #000; }
+
+:root[data-skin="classic"] .card-arrow { display: none; }
+
+/* The square boxes at each end of the title bar (decoration only).
+   Same size and inset as the main window's. */
+.card-box { display: none; }
+
+:root[data-skin="classic"] .card-box {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin-left: 13px;
+  background: #fff;
+  border: 2px solid #000;
+}
+
+/* Right-hand box: inset from the right, with a smaller square inside */
+:root[data-skin="classic"] .card-zoom {
+  margin-left: 0;
+  margin-right: 13px;
+  background:
+    linear-gradient(#000, #000) left 58% / 60% 2px no-repeat,
+    linear-gradient(#000, #000) 58% top / 2px 60% no-repeat,
+    #fff;
+}
+
+/* ===== 5. TITLE FIT (both themes) =====
+   Smaller titles where the windows are narrow, so long names still fit. */
+
+@media (min-width: 641px) and (max-width: 1500px) {
+  :root[data-skin="classic"] .project-card .title { font-size: .85rem; padding: 0 4px; }
+  :root:not([data-skin="classic"]) .project-card .title { font-size: .8rem; padding: 0 4px; }
+}
+
+/* The tightest range: also drop the arrow and the square boxes. */
+@media (min-width: 769px) and (max-width: 900px) {
+  :root[data-skin="classic"] .card-box,
+  .card-arrow { display: none; }
+  :root:not([data-skin="classic"]) .project-card .title-bar { padding-left: 0; }
+}

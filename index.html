@@ -13,6 +13,8 @@
   <link rel="icon" href="photos/Giraffe icon.png"/>
   <link rel="stylesheet" href="system.css" />
   <link rel="stylesheet" href="theme.css" id="themeSkin" />
+  <!-- Project gallery: look is in gallery.css, project list in gallery.js -->
+  <link rel="stylesheet" href="gallery.css" />
 
   <!-- Apply stored choices before first paint, otherwise the page renders
        one way and visibly flips. No stored theme means we let
@@ -41,7 +43,7 @@
 
     /* Anchor jumps — the menubar's View Gallery link — glide instead of
        snapping. This also governs scrollTo() calls that don't name a
-       behavior, so the gallery's own photo clicks run through the same
+       behavior, so the gallery's own project clicks run through the same
        setting rather than hardcoding their own. */
     html {
       scroll-behavior: smooth;
@@ -51,9 +53,19 @@
       html { scroll-behavior: auto; }
     }
 
+    /* ===== VERTICAL SPACING =====
+       --space is the gap between everything stacked down the page: menubar,
+       main window, gallery heading, gallery rows and bottom bar. Change it
+       here and they all follow (gallery.css uses it too). */
+    :root {
+      --space: 22px;
+      --menubar-h: var(--bar-h, 34px);
+      --window-h: clamp(300px, 80vh, 750px);   /* main window's height */
+    }
+
     /* ===== DESKTOP WALLPAPER ===== */
     body {
-      padding-top: calc(var(--bar-h) + 10px);   /* clears the fixed menubar */
+      padding-top: calc(var(--menubar-h) + var(--space));   /* clears the fixed menubar */
       min-height: 100%;
       background:
         url(photos/IMG_3719.jpg) center / cover no-repeat fixed,
@@ -85,13 +97,8 @@
     }
     */
     
-    .gallery_content {
-      width: 100%;
-      height: 100%;
-    }
-
     .title-bar {
-      cursor: grab;
+      cursor: default;
       user-select: none;
     }
 
@@ -115,18 +122,6 @@
       border: none;
       display: block;
       
-    }
-
-    /* ===== OVERLAY ===== */
-    .iframe-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: transparent;
-      z-index: 100;
-      display: none;
     }
 
     /* ===== MENUBAR =====
@@ -159,7 +154,7 @@
       min-height: calc(var(--bar-h, 34px) * .8);
       align-items: center;
       justify-content: center;    /* contents centred, not left-aligned */
-      margin: 40px 0 28px;        /* trailing gap so it isn't flush to the edge */
+      margin: var(--space) 0;
       width: 100%;
       box-sizing: border-box;
       font-size: .78rem;
@@ -204,29 +199,15 @@
       fill: currentColor;
     }
 
-    /* ===== RESIZER ===== */
-    .resizer {
-      width: 14px;
-      height: 14px;
-      background: linear-gradient(135deg,
-        transparent 0 50%, rgba(255, 255, 255, .55) 50%);
-      border: none;
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      cursor: se-resize;
-      z-index: 10;
-    }
-
     /* ===== WINDOW NAV (prev / next) =====
        Scoped as `.title-bar .nav-btn` on purpose: system.css styles
        `.title-bar button` as a 40px Mac widget and would otherwise win
        on specificity. */
-    .window-nav {
-      margin-left: auto;
-      display: flex;
-      flex: none;
-    }
+    /* display:contents drops the wrapper's own box, so the two arrows sit
+       directly in the title bar: previous at the left end, next at the
+       right, title centred between them - like the retro bar's boxes. */
+    .window-nav { display: contents; }
+    #prevProject { order: -1; }
 
     /* Full bar height, like the menubar items, so the hover fill reads as
        part of the bar rather than a floating chip. */
@@ -245,7 +226,10 @@
       transition: background .14s ease, color .14s ease;
     }
 
-    .title-bar .nav-btn + .nav-btn { margin-left: 0; }
+    .title-bar #prevProject {
+      border-left: none;
+      border-right: 1px solid var(--edge-quiet);
+    }
 
     .title-bar .nav-btn:hover,
     .title-bar .nav-btn:focus-visible {
@@ -302,8 +286,21 @@
        Rules using var(--…) need no counterpart: with theme.css off those
        custom properties are undefined, so the declarations are simply
        dropped. Only the hardcoded glass below needs reverting. */
-    :root[data-skin="classic"] body {
-      padding-top: 32px;                /* --bar-h is gone with theme.css */
+    /* Same bar height as the modern theme (--bar-h is gone with theme.css),
+       with everything in it centred vertically. */
+    :root[data-skin="classic"] { --menubar-h: 34px; }
+
+    :root[data-skin="classic"] .menubar {
+      height: var(--menubar-h);
+      align-items: stretch;
+    }
+
+    :root[data-skin="classic"] .menubar > [role="menu-item"] {
+      display: flex;
+      align-items: center;
+      padding-top: 0;
+      padding-bottom: 0;
+      line-height: 1;
     }
 
     :root[data-skin="classic"] body::before { display: none; }
@@ -312,14 +309,6 @@
       background: #fff;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
-    }
-
-    /* The original had an invisible corner grip here — the visible white box
-       was my addition, and it sits on top of the scrollbar. Back to
-       invisible, but still present so the corner stays draggable. */
-    :root[data-skin="classic"] .resizer {
-      background: none;
-      border: none;
     }
 
     /* Firefox ignores ::-webkit-scrollbar entirely, so system.css's pixel-art
@@ -344,8 +333,7 @@
     :root[data-skin="classic"] #themeToggle { display: none; }
     :root[data-skin="classic"] .window-nav { display: none; }
 
-    /* Mac-era chrome — the close/resize widgets and the "items / in disk /
-       available" strip. Present in the markup at all times, shown only in
+    /* Mac-era chrome — the close/resize widgets. Present in the markup at all times, shown only in
        the classic skin.
 
        The HIDE rules must out-specify system.css's own
@@ -357,27 +345,11 @@
        `revert`, because the values needed (block, flex) come from
        system.css — author origin, which is not what revert returns. */
     .classic-only,
-    .title-bar button.classic-only,
-    .details-bar.classic-only {
+    .title-bar button.classic-only {
       display: none;
     }
 
     :root[data-skin="classic"] .title-bar button.classic-only { display: block; }
-    :root[data-skin="classic"] .details-bar.classic-only { display: flex; }
-
-    /* ===== GALLERY WINDOW =====
-       Height is driven by the iframe's real content height (see JS), so
-       there's no dead space below the grid and no nested scrollbar. */
-    #project-photos .window-pane {
-      height: auto;
-      display: block;
-      overflow: hidden;
-    }
-
-    #project-photos .window-pane iframe {
-      height: auto;
-      display: block;
-    }
 
     /* ===== MOBILE =====
        Last block in the file so it wins over everything above it. */
@@ -387,6 +359,7 @@
          --bar-h drives the menubar AND both window title bars in theme.css,
          so overriding it here resizes all of them together. */
       :root { --bar-h: 46px; }
+      :root[data-skin="classic"] { --menubar-h: 46px; }
 
       /* Bigger tap targets, tighter menu padding to claw back the width. */
       .theme-toggle { width: 52px; }
@@ -397,21 +370,16 @@
       /* The window's position and size live in its inline style attribute
          (left 17.5%, width 65%, min-width 400px), which beats any normal
          rule and would push it off the right edge of a phone. !important
-         is the only thing that outranks an inline style - and the inline
-         values the drag/resize code writes - so it's needed here.
+         is the only thing that outranks an inline style, so it's needed here.
          left + right with width:auto stretches it edge to edge. */
-      #draggableWindow {
+      #mainWindow {
         left: 0 !important;
         right: 0 !important;
         width: auto !important;
         min-width: 0 !important;
         max-width: none !important;
-        margin: 8px !important;
+        margin: 0 8px !important;
       }
-
-      /* Dragging and resizing are mouse-only and pointless at full width. */
-      #resizer { display: none; }
-      #titleBar { cursor: default; }
 
       /* Long project names would shove the ‹ › arrows off the bar. */
       #titleBar .title {
@@ -438,7 +406,9 @@
        window instead, so measuring it would just return the window's own
        height.) Keep the two numbers in step. */
     @media (max-width: 640px) {
-      #draggableWindow {
+      :root { --space: 14px; }
+
+      #mainWindow {
         position: relative !important;
         top: auto !important;
         height: auto !important;
@@ -446,11 +416,11 @@
         max-height: none !important;
       }
 
-      #draggableWindow .window-pane { flex: none; }
+      #mainWindow .window-pane { flex: none; }
 
       /* The desktop gap that clears the absolutely-positioned window isn't
          needed once the window is in the flow. */
-      #project-photos { margin-top: 12px !important; }
+      #project-photos { margin-top: var(--space) !important; }
     }
   </style>
   
@@ -490,6 +460,9 @@
       <li role="menu-item"><a href="#/lamp">Lamp Project</a></li>
       <li role="menu-item"><a href="#/chair">Chair Project</a></li>
       <li role="menu-item"><a href="#/saw">Saw Handle Project</a></li>
+      <li role="menu-item"><a href="#/ios-remote">Windows iOS Mirroring &amp; Control</a></li>
+      <li role="menu-item"><a href="#/peltier-stack">Peltier Plate Stack</a></li>
+      <li role="menu-item"><a href="#/walkman">Sony Walkman Simulator</a></li>
     </ul>
   </li>
 
@@ -541,12 +514,12 @@
  <div id="project-data">
 <div  class="window" style="position: absolute;
 
-      top: 50px;
+      top: calc(var(--menubar-h) + var(--space));
       left: 17.5%;
       width: 65%;
       z-index: 1000;
-    margin: 20px;
-      height: clamp(300px, 80vh, 750px);
+      margin: 0 20px;
+      height: var(--window-h);
     max-height: 1000px;
       min-width: 400px;
       min-height: 300px;
@@ -556,7 +529,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-     " data-draggable id="draggableWindow">
+     " id="mainWindow">
 
   <div class="title-bar" id="titleBar">
     <button aria-label="Close" class="close classic-only"></button>
@@ -580,49 +553,33 @@
     <button aria-label="Resize" class="resize classic-only"></button>
   </div>
 
-  <div class="details-bar classic-only">
+  <div class="details-bar">
     <span>16 items</span>
     <span>775k in disk</span>
     <span>4k available</span>
   </div>
 
   <div class="window-pane">
-    <div class="iframe-overlay" id="iframeOverlay"></div>
     <iframe src="About_embed.html"></iframe>
   </div>
-
-  <div class="resizer" id="resizer"></div>
 
 </div>
 </div>
 <!--Image Gallery-->
-<!-- margin-top clears the project window above it, which is absolutely
-     positioned and so takes up no space. Window bottom = 70px (top 50 +
-     margin 20) + its height, clamp(300px, 80vh, 750px); body padding puts
-     44px above this margin, so +40px leaves a ~14px gap and keeps this
-     title bar on screen. Change both if the window's height changes. -->
-<div id="project-photos" class="window" style="margin-top: min(800px, calc(max(300px, 80vh) + 40px));"  >
-<div>
-<div class="titlebar">
-  <div class="title-bar">
-    <h1 class="title">Project Photo Gallery</h1>
-  </div>
-  <div class="details-bar classic-only">
-    <span>16 items</span>
-    <span>775k in disk</span>
-    <span>4k available</span>
-  </div>
-  <div class="window-pane">
-    <iframe class="gallery_content" id="galleryFrame" src="images.html"
-            scrolling="no"></iframe>
-  </div>
- 
-</div>
+<!-- The main window is absolutely positioned and so takes up no space;
+     this margin-top is its height plus one gap, to sit just below it. -->
+<section id="project-photos" style="margin-top: calc(var(--window-h) + var(--space));">
 
-</div>
+  <div class="window gallery-header">
+    <div class="title-bar">
+      <h1 class="title">Project Photo Gallery</h1>
+    </div>
+  </div>
 
-</div>
-<div style="height: 20px;"></div>
+  <!-- Filled in by gallery.js: edit the project list there. -->
+  <div class="project-list" id="projectList"></div>
+</section>
+<script src="gallery.js"></script>
 
 <!-- ===== BOTTOM BAR ===== -->
 <ul role="menu-bar" class="menubar-bottom">
@@ -643,61 +600,6 @@
 
 <script src="email.js"></script>
 <script>
-
-const windowEl = document.querySelector('[data-draggable]');
-const titleBar = windowEl.querySelector('#titleBar');
-const resizer = windowEl.querySelector('#resizer');
-const iframeOverlay = windowEl.querySelector('#iframeOverlay');
-
-/* ===== DRAGGING ===== */
-
-let isDragging = false, offsetX = 0, offsetY = 0;
-
-titleBar.addEventListener('mousedown', e => {
-  isDragging = true;
-  offsetX = e.clientX - windowEl.offsetLeft;
-  offsetY = e.clientY - windowEl.offsetTop;
-  titleBar.style.cursor = 'grabbing';
-});
-
-document.addEventListener('mouseup', () => {
-  isDragging = false;
-  titleBar.style.cursor = 'grab';
-});
-
-document.addEventListener('mousemove', e => {
-  if (isDragging) {
-    windowEl.style.left = (e.clientX - offsetX) + 'px';
-    windowEl.style.top = (e.clientY - offsetY) + 'px';
-  }
-});
-
-/* ===== RESIZING ===== */
-
-let isResizing = false;
-
-resizer.addEventListener('mousedown', e => {
-  isResizing = true;
-  e.preventDefault();
-  iframeOverlay.style.display = 'block';
-});
-
-document.addEventListener('mouseup', () => {
-  isResizing = false;
-  iframeOverlay.style.display = 'none';
-});
-
-document.addEventListener('mousemove', e => {
-  if (isResizing) {
-
-    const newWidth = e.clientX - windowEl.offsetLeft;
-    const newHeight = e.clientY - windowEl.offsetTop;
-
-    if (newWidth > 400) windowEl.style.width = newWidth + 'px';
-    if (newHeight > 300) windowEl.style.height = newHeight + 'px';
-
-  }
-});
 
 /* ===== ROUTING =====
    The URL hash is the source of truth for what's in the window, so every
@@ -722,8 +624,10 @@ document.addEventListener('mousemove', e => {
    links in the markup above, not from this object. Change both if you
    want the menu and the arrow cycle to match.
 
-   To ADD a page:    add a line here, then add a menubar link.
-   To REMOVE a page: delete the line (and its menubar link). Any stale
+   To ADD a page:    add a line here, then add a menubar link, and a line
+                     in gallery.js to show it in the photo gallery.
+   To REMOVE a page: delete the line (and its menubar link and gallery.js
+                     line). Any stale
                      #/slug still floating around falls back to
                      DEFAULT_SLUG instead of erroring.
 
@@ -743,13 +647,16 @@ const PROJECTS = {
   'hanger':        { file: 'Hanger_embed.html',               title: 'Folding Hanger' },
   'lamp':          { file: 'lamp_embed.html',                 title: 'Lamp Project' },
   'chair':         { file: 'chair_embed.html',                title: 'Chair Project' },
-  'saw':           { file: 'saw_embed.html',                  title: 'Saw Handle Project' }
+  'saw':           { file: 'saw_embed.html',                  title: 'Saw Handle Project' },
+  'ios-remote':       { file: 'iOSRemote_embed.html',          title: 'Windows iOS Mirroring & Control' },
+  'peltier-stack':    { file: 'PeltierStack_embed.html',       title: 'Peltier Plate Stack' },
+  'walkman':          { file: 'WalkmanSimulator_embed.html',   title: 'Sony Walkman Simulator' }
 };
 
 const DEFAULT_SLUG = 'about';
 
 const projectFrame = document.querySelector('.window-pane iframe');
-const projectTitle = document.querySelector('#draggableWindow .title');
+const projectTitle = document.querySelector('#mainWindow .title');
 
 // Matches the iframe's hardcoded src, so the default route doesn't reload it.
 let current = PROJECTS[DEFAULT_SLUG];
@@ -908,13 +815,6 @@ const nextBtn = document.getElementById('nextProject');
 prevBtn.addEventListener('click', () => step(-1));
 nextBtn.addEventListener('click', () => step(1));
 
-// The title bar is the drag handle. Without this, pressing any button in it
-// also starts a window drag. Covers the arrows and, in the classic skin, the
-// close/resize widgets.
-titleBar.querySelectorAll('button').forEach(btn => {
-  btn.addEventListener('mousedown', e => e.stopPropagation());
-});
-
 /* ===== THEME =====
    No stored choice means prefers-color-scheme decides. Clicking stores
    an explicit override on <html data-theme>; the same attribute is
@@ -1043,48 +943,10 @@ skinToggle.addEventListener('click', () => {
 applySkin();
 applyTheme();
 
-/* ===== GALLERY AUTO-HEIGHT =====
-   The pane used to be a hardcoded 2000px, which left dead space under
-   the grid and produced a nested scrollbar whenever it was trimmed.
-   Measure the real content instead and size the iframe to it. */
-
-const galleryFrame = document.getElementById('galleryFrame');
-
-function fitGallery() {
-  try {
-    const doc = galleryFrame.contentDocument;
-    if (!doc || !doc.body) return;
-    // body has overflow:hidden, so scrollHeight on the root is the honest one
-    const height = Math.max(doc.body.scrollHeight,
-                            doc.documentElement.scrollHeight);
-    if (height > 0) galleryFrame.style.height = height + 'px';
-  } catch (err) {}
-}
-
-galleryFrame.addEventListener('load', () => {
-
-  fitGallery();
-
-  const doc = galleryFrame.contentDocument;
-  if (!doc) return;
-
-  // The grid is CSS multi-column, so its height changes with width, and
-  // images settle after load. Re-measure on both.
-  if (window.ResizeObserver) {
-    new ResizeObserver(fitGallery).observe(doc.documentElement);
-  }
-  doc.querySelectorAll('img').forEach(img => {
-    if (!img.complete) img.addEventListener('load', fitGallery, { once: true });
-  });
-
-});
-
-window.addEventListener('resize', fitGallery);
-
 /* ===== PHONE: PROJECT WINDOW AUTO-HEIGHT =====
-   Same idea as the gallery above, but only on phones (see the
-   "PHONE: ONE SCROLLING PAGE" CSS). On desktop the window keeps its fixed,
-   resizable height and the iframe's inline height is cleared. */
+   Sizes the iframe to its content, only on phones (see the
+   "PHONE: ONE SCROLLING PAGE" CSS). On desktop the window keeps its fixed
+   height and the iframe's inline height is cleared. */
 
 const phoneQuery = window.matchMedia('(max-width: 640px)');
 let projectObserver = null;

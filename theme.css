@@ -206,7 +206,7 @@ html, body {
 }
 
 /* ===== TITLE BAR ==============================================
-   A hairline-separated strip, title left-aligned. */
+   A hairline-separated strip, title centred. */
 
 .title-bar,
 .inactive-title-bar {
@@ -230,13 +230,28 @@ html, body {
   letter-spacing: .01em;
   line-height: 1;
   color: var(--ink);
-  text-align: left;
+  text-align: center;
   align-self: center;
-  margin: 0;          /* system.css centres it with `margin: 0 auto` */
+  margin: 0 auto;
   padding: 0 12px;
 }
 
 .inactive-title-bar .title { color: var(--ink-soft); }
+
+/* ===== DETAILS BAR =============================================
+   The strip under the main window's title bar. Its "16 items" text only
+   shows in the retro theme; here the bar is left empty. */
+
+.details-bar {
+  align-items: center;
+  box-sizing: border-box;
+  height: 35px;               /* same as the retro strip */
+  border: none;
+  border-bottom: 1px solid var(--edge-quiet);
+  background: var(--wash);
+}
+
+.details-bar span { visibility: hidden; }
 
 /* ===== MENU BAR =============================================== */
 
@@ -438,6 +453,12 @@ input:focus, textarea:focus {
   overflow: hidden;
 }
 
+/* Photos fill their column edge to edge, as in the retro theme. */
+.image-container {
+  padding: 0;
+  border: none;
+}
+
 .image-container img {
   border-radius: 0;
   display: block;
@@ -462,13 +483,15 @@ input:focus, textarea:focus {
 }
 
 .right-content h2 {
+  font-size: 2em;            /* same size as the retro theme */
+  line-height: 1.2;
   margin-top: 0;
   padding-bottom: .35em;
   border-bottom: 1px solid var(--edge-dark);
   color: var(--ink);
 }
 
-.right-content h2 + h2 { margin-top: 1.4em; }
+.right-content h2:not(:first-child) { margin-top: .9em; }
 
 /* ===== GALLERY (images.html) ================================== */
 
