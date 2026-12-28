@@ -67,6 +67,24 @@
   .right-content p, .right-content h2, .right-content h3 {
     margin-bottom: 1em;
   }
+
+  /* ===== Photos side by side =====
+     Wrap two image-containers in <div class="photo-row">. --shape is the
+     photo's width / height in pixels; it makes both come out equally tall. */
+  .photo-row {
+    display: flex;
+    gap: 10px;
+  }
+  .photo-row .image-container {
+    flex: calc(var(--shape)) 1 0;
+    min-width: 0;
+  }
+  .photo-row .image-container img {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+  }
 </style>
 <!-- Frutiger Aero skin - loaded last so it overrides the styles above -->
 <link rel="stylesheet" href="theme.css" />
@@ -78,15 +96,28 @@
 
   <!-- Left column -->
    <div class="left-content">
-    <div class="image-container"><img src="photos/SpriteLite.png" alt="SpriteLite lamp lit up"></div>
-    <div class="image-container"><img src="photos/lamp1.jpg" alt="Lamp"></div>
-    <div class="image-container"><img src="photos/lamp9.jpg" alt="Extra image"></div>
-    <div class="image-container"><img src="photos/lamp8.png" alt="Extra image"></div>
-    <div class="image-container"><img src="photos/lamp3.jpg" alt="Extra image"></div>
-    <div class="image-container"><img src="photos/lamp4.png" alt="Extra image"></div>
-    <div class="image-container"><img src="photos/lamp5.png" alt="Extra image"></div>
-    <div class="image-container"><img src="photos/lamp6.png" alt="Extra image"></div>
-    <div class="image-container"><img src="photos/lamp7.jpg" alt="Extra image"></div>
+    <div class="photo-row">
+      <div class="image-container" style="--shape: 734 / 1102">
+        <img src="photos/SpriteLite.png" alt="The finished SpriteLite lamp">
+      </div>
+      <div class="image-container" style="--shape: 1469 / 2203">
+        <img src="photos/lamp6.png" alt="The lamp lit in the dark">
+      </div>
+    </div>
+    <div class="image-container">
+      <img src="photos/lamp3.jpg" alt="The lamp lit on a desk">
+    </div>
+    <div class="photo-row">
+      <div class="image-container" style="--shape: 380 / 501">
+        <img src="photos/lamp9.jpg" alt="The original lamp taken apart">
+      </div>
+      <div class="image-container" style="--shape: 698 / 697">
+        <img src="photos/lamp1.jpg" alt="LED tape wrapped around a brass rod, beside the recycled bottle">
+      </div>
+    </div>
+    <div class="image-container">
+      <img src="photos/lamp8.png" alt="Sustainable Minds scorecard comparing the original lamp and SpriteLite">
+    </div>
   </div>
 
   <!-- Right column (gray box) -->
@@ -108,11 +139,24 @@
     <p><strong>Decisions:</strong><br>
     The key decisions for this project were the overall design, sustainability goals and targets, and what recycled materials to incorporate.</p>
 
+    <div class="image-container">
+      <img src="photos/lamp7.jpg" alt="Concept sketches">
+    </div>
+
     <p><strong>Process:</strong><br>
     For this project I first started by producing some initial concept sketches. Next, I wrapped LED tape around a brass rod and placed it within a recycled bottle. I then machined a topper from part of an old lamp. Lastly, I conducted a sustainability analysis via the Sustainable Minds platform to confirm my design’s validity.</p>
 
     <p><strong>Materials:</strong><br>
     Recycled bottles, LED strips, recovered brass, bottle cap, USB wiring, frosted glass spray.</p>
+
+    <div class="photo-row">
+      <div class="image-container" style="--shape: 946 / 632">
+        <img src="photos/lamp5.png" alt="The machined brass topper">
+      </div>
+      <div class="image-container" style="--shape: 946 / 632">
+        <img src="photos/lamp4.png" alt="Close-up of the frosted bottle">
+      </div>
+    </div>
 
     <h2>The Results</h2>
 

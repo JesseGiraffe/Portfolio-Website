@@ -29,9 +29,9 @@ const GALLERY = [
   { page: 'saw',              title: 'Saw Handle Project',              photo: 'photo_saw1.jpg',      about: 'Saw Handle Redesign (Ergonomics)' },
   { page: 'action-camera',    title: 'Action Camera',                   photo: 'PcbV4.PNG',           about: 'Action Camera Project' },
   { page: 'cnc',              title: 'CNC Project',                     photo: 'cnc_1.PNG',           about: 'CNC SOP and Inspection Report' },
-  { page: 'lamp',             title: 'Lamp Project',                    photo: 'SpriteLite.png',      about: 'Lamp Project (SpriteLite)' },
+  { page: 'lamp',             title: 'Lamp Project',                    photo: 'lamp3.jpg',           about: 'Lamp Project (SpriteLite)' },
   { page: 'ios-remote',       title: 'Windows iOS Mirroring & Control', photo: 'placeholder.svg',     about: 'Windows iOS Mirroring & Control' },
-  { page: 'peltier-stack',    title: 'Peltier Plate Stack',             photo: 'placeholder.svg',     about: 'Peltier Plate Stack' },
+  { page: 'peltier-stack',    title: 'Peltier Plate Stack',             photo: 'platestack1.jpg',     about: 'Peltier Plate Stack' },
   { page: 'walkman',          title: 'Sony Walkman Simulator',          photo: 'placeholder.svg',     about: 'Sony Walkman Simulator' }
 ];
 
